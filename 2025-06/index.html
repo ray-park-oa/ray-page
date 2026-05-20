@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔐 6월 정보보안의 날 - 정보보호 교육 퀴즈</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", "맑은 고딕", sans-serif;
+    background: linear-gradient(135deg, #00D0A0 0%, #00867A 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    color: #333;
+  }
+  .container {
+    background: #fff;
+    border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    max-width: 700px;
+    width: 100%;
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .container::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: linear-gradient(90deg, #00D0A0, #4DDFB8, #00867A, #006B5C);
+  }
+  header { text-align: center; margin-bottom: 30px; }
+  .badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #00D0A0 0%, #00867A 100%);
+    color: white;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  h1 { font-size: 28px; color: #2d3748; margin-bottom: 8px; }
+  .subtitle { color: #718096; font-size: 15px; }
+  .progress-container {
+    background: #edf2f7;
+    border-radius: 10px;
+    height: 10px;
+    margin: 25px 0;
+    overflow: hidden;
+  }
+  .progress-bar {
+    background: linear-gradient(90deg, #00D0A0, #00867A);
+    height: 100%;
+    width: 0%;
+    transition: width 0.4s ease;
+    border-radius: 10px;
+  }
+  .progress-text {
+    text-align: center;
+    color: #718096;
+    font-size: 13px;
+    margin-top: -15px;
+    margin-bottom: 20px;
+  }
+  .question-card {
+    background: #f7fafc;
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 20px;
+    border-left: 5px solid #00D0A0;
+  }
+  .q-number { font-size: 13px; color: #00867A; font-weight: 700; margin-bottom: 8px; }
+  .q-text { font-size: 18px; color: #2d3748; font-weight: 600; line-height: 1.5; margin-bottom: 8px; }
+  .q-scenario {
+    background: #fff;
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 12px;
+    font-size: 14px;
+    color: #4a5568;
+    border-left: 3px solid #fbbf24;
+    line-height: 1.6;
+  }
+  .options { display: grid; gap: 12px; margin-top: 20px; }
+  .option {
+    background: #fff;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 15px;
+    color: #2d3748;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: inherit;
+    width: 100%;
+  }
+  .option:hover:not(:disabled) {
+    border-color: #00D0A0;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 208, 160, 0.25);
+  }
+  .option:disabled { cursor: default; }
+  .option-letter {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #edf2f7;
+    color: #4a5568;
+    font-weight: 700;
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .option.correct { background: #c6f6d5; border-color: #38a169; color: #22543d; }
+  .option.correct .option-letter { background: #38a169; color: white; }
+  .option.wrong { background: #fed7d7; border-color: #e53e3e; color: #742a2a; }
+  .option.wrong .option-letter { background: #e53e3e; color: white; }
+  .explanation {
+    margin-top: 18px;
+    padding: 16px 20px;
+    border-radius: 12px;
+    background: #ebf4ff;
+    border-left: 4px solid #4299e1;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #2c5282;
+    display: none;
+  }
+  .explanation.show { display: block; animation: fadeIn 0.4s ease; }
+  .explanation-title { font-weight: 700; margin-bottom: 6px; color: #2b6cb0; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+  .actions { display: flex; justify-content: flex-end; margin-top: 20px; }
+  .btn {
+    background: linear-gradient(135deg, #00D0A0 0%, #00867A 100%);
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0, 208, 160, 0.4); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+  .result-screen { text-align: center; padding: 20px 0; }
+  .result-emoji { font-size: 70px; margin-bottom: 16px; }
+  .result-score {
+    font-size: 48px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #00D0A0, #00867A);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+  .result-title { font-size: 24px; color: #2d3748; margin-bottom: 12px; font-weight: 700; }
+  .result-message { color: #4a5568; font-size: 15px; line-height: 1.6; margin-bottom: 24px; padding: 0 10px; }
+  .result-summary {
+    background: #f7fafc;
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+    text-align: left;
+  }
+  .summary-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 14px;
+  }
+  .summary-item:last-child { border-bottom: none; }
+  .summary-q { color: #4a5568; }
+  .summary-result { font-weight: 700; }
+  .summary-result.ok { color: #38a169; }
+  .summary-result.no { color: #e53e3e; }
+  .start-screen { text-align: center; padding: 20px 0; }
+  .start-logo {
+    max-width: 280px;
+    width: 70%;
+    height: auto;
+    margin: 0 auto 20px;
+    display: block;
+  }
+  .start-title { font-size: 26px; color: #2d3748; margin-bottom: 12px; font-weight: 700; }
+  .start-desc { color: #4a5568; line-height: 1.7; margin-bottom: 28px; font-size: 15px; }
+  .start-info {
+    background: #fef5e7;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 24px;
+    color: #744210;
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: left;
+  }
+  .name-input-wrap { margin-bottom: 20px; text-align: left; }
+  .name-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 8px;
+  }
+  .name-input {
+    width: 100%;
+    padding: 14px 16px;
+    font-size: 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  .name-input:focus {
+    border-color: #00D0A0;
+    box-shadow: 0 0 0 3px rgba(0, 208, 160, 0.15);
+  }
+  .name-error { color: #e53e3e; font-size: 13px; margin-top: 6px; display: none; }
+  .name-error.show { display: block; }
+  .result-name-tag {
+    display: inline-block;
+    background: #E6FAF5;
+    color: #00867A;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+  .submit-status {
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    text-align: center;
+    display: none;
+  }
+  .submit-status.show { display: block; }
+  .submit-status.pending { background: #fef5e7; color: #744210; }
+  .submit-status.success { background: #c6f6d5; color: #22543d; }
+  .submit-status.error { background: #fed7d7; color: #742a2a; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">🔐 6월 정보보안의 날</span>
+      <h1>정보보호 교육 퀴즈</h1>
+      <p class="subtitle">10문제로 점검하는 정보보호 상식 챌린지!</p>
+    </header>
+
+    <!-- 시작 화면 -->
+    <div id="startScreen" class="start-screen">
+      <img class="start-logo" alt="오픈에셋 로고" src="data:image/png;base64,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">
+      <div class="start-title">준비되셨나요?</div>
+      <p class="start-desc">
+        매월 셋째 주 수요일은 <b>오픈에셋 정보보안의 날</b>입니다.<br>
+        오늘 진행한 <b>정보보호 교육</b> 내용을 바탕으로<br>
+        총 <b>10문제</b>를 풀어보세요!
+      </p>
+      <div class="start-info">
+        💡 <b>퀴즈 안내</b><br>
+        · 4지선다 + 실제 업무 상황형 문제 (총 10문제)<br>
+        · 답을 선택하면 바로 정답과 해설이 표시돼요<br>
+        · 마지막에 점수와 등급이 공개됩니다 🎉<br>
+        · <b>1등에게는 깜짝 상품이 준비되어 있어요! 🎁</b><br>
+        <span style="font-size:12px;color:#9c6f1f;">* 동점자 발생 시 추첨을 통해 상품 증정</span>
+      </div>
+      <div class="name-input-wrap">
+        <label class="name-label" for="userNameInput">👤 이름을 입력해주세요 (1등 상품 수상자 확인용)</label>
+        <input type="text" id="userNameInput" class="name-input" placeholder="예: 박상현" maxlength="30" autocomplete="off">
+        <div class="name-error" id="nameError">이름을 입력해주세요!</div>
+      </div>
+      <button class="btn" onclick="startQuiz()">퀴즈 시작하기 →</button>
+    </div>
+
+    <!-- 퀴즈 화면 -->
+    <div id="quizScreen" class="hidden">
+      <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <div class="progress-text" id="progressText">문제 1 / 10</div>
+
+      <div class="question-card">
+        <div class="q-number" id="qNumber">Q1.</div>
+        <div class="q-text" id="qText"></div>
+        <div class="q-scenario hidden" id="qScenario"></div>
+        <div class="options" id="options"></div>
+        <div class="explanation" id="explanation">
+          <div class="explanation-title" id="explanationTitle"></div>
+          <div id="explanationText"></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>다음 문제 →</button>
+      </div>
+    </div>
+
+    <!-- 결과 화면 -->
+    <div id="resultScreen" class="hidden result-screen">
+      <div class="result-name-tag" id="resultNameTag"></div>
+      <div class="result-emoji" id="resultEmoji"></div>
+      <div class="result-score" id="resultScore"></div>
+      <div class="result-title" id="resultTitle"></div>
+      <p class="result-message" id="resultMessage"></p>
+      <div class="result-summary" id="resultSummary"></div>
+      <div class="submit-status" id="submitStatus"></div>
+      <button class="btn" onclick="restartQuiz()">🔄 다시 도전하기</button>
+    </div>
+  </div>
+
+<script>
+// ========================================
+// 🛠️ Google Forms 연동 설정 (6월용 - 새 Form 만들면 업데이트 필요)
+// ========================================
+// 5월 Form을 재사용 중. 6월 결과를 별도로 모으려면 새 Form 생성 후 ID 업데이트.
+const FORM_CONFIG = {
+  enabled: true,
+  actionUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSdKBc177nlziLL-mutVnGwOcNrrcHWqjk_T5ns8ziB_8DUtIg/formResponse',
+  fields: {
+    name: 'entry.544984406',
+    score: 'entry.1860297906',
+    scoreText: 'entry.1966303463',
+    details: 'entry.000000000',
+  }
+};
+
+const quizData = [
+  {
+    question: "피기배킹(Piggybacking)이란 무엇을 의미하는 보안 용어일까요?",
+    scenario: "🚪 사무실 출입구 보안에 관한 문제입니다.",
+    options: [
+      "백업 파일을 가방에 넣어 외부로 반출하는 행위",
+      "출입권한이 있는 사람 뒤에 무단으로 따라 들어가는 부정 출입 행위",
+      "협력업체 직원이 보안 절차 없이 출입하는 행위",
+      "보안 카메라 사각지대에서 출입 기록을 회피하는 행위"
+    ],
+    answer: 1,
+    explanation: "피기배킹은 '등에 업다(어부바)'에서 유래한 용어로, 출입권한자 뒤에 무단으로 따라 들어가는 부정 출입을 뜻합니다. 국가 주요 기관에서 보안 인력과 스피드게이트를 갖췄음에도 피기배킹으로 출입이 가능했던 사례가 있어요. 외부인 방문 시 반드시 담당자가 동행하고, 출입문은 항상 완전히 닫고 이동해야 합니다."
+  },
+  {
+    question: "다음 중 클린데스크(Clean Desk) 정책에 위배되는 행위는?",
+    scenario: "🖥️ 우리 회사의 클린데스크 실천 수칙 중 잘못된 것을 찾아주세요.",
+    options: [
+      "자리를 비울 때 Windows+L (또는 Cmd+Alt+Q)로 즉시 화면 잠금",
+      "사용 완료한 출력물은 휴지통이 아닌 파쇄기로 폐기",
+      "자주 사용하는 시스템 비밀번호를 포스트잇에 적어 모니터 옆에 부착",
+      "회의 종료 후 화이트보드에 적힌 중요 내용을 지우고 퇴실"
+    ],
+    answer: 2,
+    explanation: "비밀번호를 포스트잇·책상 위에 부착하는 것은 클린데스크 정책의 대표적 위반 사례입니다. 비밀번호는 반드시 본인이 기억하거나 사내 승인된 비밀번호 관리 도구만 사용해야 해요. 그 외 화면 잠금, 파쇄기 폐기, 화이트보드 정리는 모두 올바른 실천 수칙입니다."
+  },
+  {
+    question: "출처를 알 수 없는 이메일에 첨부파일이나 링크가 포함되어 있을 때, 가장 올바른 행동은?",
+    scenario: "📧 2022년 Axie Infinity Ronin Network는 헤드헌터를 사칭한 채용 제안 이메일의 PDF를 클릭한 직원 때문에 약 8,000억 원의 손실을 입었습니다.",
+    options: [
+      "일단 첨부파일을 열어보고 위험한지 직접 확인한다",
+      "답장으로 발신자에게 신원을 다시 확인 요청한다",
+      "첨부파일과 링크를 절대 클릭하지 않고 정보보호팀에 즉시 신고한다",
+      "안전한 개인 PC로 옮겨서 열어본다"
+    ],
+    answer: 2,
+    explanation: "출처 불명 이메일은 첨부파일·링크 모두 절대 클릭 금지입니다. Ronin Network 사례처럼 단 한 번의 PDF 클릭으로 8천억 원 손실, ETH 17만 개 + USDC 2,550만 달러가 유출됐어요. 의심 이메일은 정보보호팀에 즉시 신고해주세요."
+  },
+  {
+    question: "1,500명의 고객에게 안내 메일을 발송한 후, 모든 이메일이 받는사람(To)에 노출된 사고를 발견했습니다. 가장 올바른 대응 순서는?",
+    scenario: "📨 BCC 처리를 깜빡한 채로 메일이 이미 발송되었습니다.",
+    options: [
+      "즉시 사과 메일 발송 → 일이 커지지 않도록 비공개 처리 → 추후 정기 보고에 포함",
+      "24시간 상황 모니터링 → 메일 회수 시도 → 필요 시 보고",
+      "정보보안팀/개인정보 담당자에게 즉시 보고 → 72시간 이내 개인정보보호위원회 또는 KISA에 신고 → 피해 고객에게 통지",
+      "동일 수신자를 BCC로 묶어 재발송 → 기존 메일 회수 요청"
+    ],
+    answer: 2,
+    explanation: "1천 명 이상의 개인정보 유출은 **72시간 이내 신고**가 법적 의무입니다. 사고를 숨기거나 자체 해결하려 하면 신고 의무 위반으로 추가 처벌(과징금·과태료)이 부과될 수 있어요. 반드시 ① 즉시 내부 보고 → ② 법정 기한 내 신고 → ③ 피해자 통지 순서로 대응해야 합니다."
+  },
+  {
+    question: "단체 메일 오발송으로 1천 명 이상의 고객 이메일이 유출되었을 때, 개인정보보호위원회 또는 한국인터넷진흥원에 신고해야 하는 법정 기한은?",
+    scenario: "⏰ 사고 발생! 빠른 대응이 필요합니다.",
+    options: [
+      "24시간 이내",
+      "48시간 이내",
+      "72시간 이내",
+      "1주일 이내"
+    ],
+    answer: 2,
+    explanation: "1천 명 이상의 개인정보 유출 시 **72시간 이내** 개인정보보호위원회 또는 한국인터넷진흥원에 신고해야 합니다. 신고 지연 시 추가 과태료가 부과될 수 있어요."
+  },
+  {
+    question: "ChatGPT, Claude 등 외부 생성형 AI 서비스를 업무에 활용할 때 가장 적절한 행동은?",
+    scenario: "🤖 AI 활용은 효율적이지만, 정보보안 측면에서 주의가 필요해요.",
+    options: [
+      "빠른 처리를 위해 고객 명단을 그대로 붙여넣고 요약 요청",
+      "영업비밀 문서를 업로드해 번역시키되, 작업 끝난 후 대화 삭제 요청",
+      "개인정보·영업비밀은 절대 입력하지 않고, 사내 승인된 AI 도구만 활용한다",
+      "AI 답변은 정확하므로 별도 검증 없이 그대로 업무에 적용"
+    ],
+    answer: 2,
+    explanation: "외부 AI 서비스에 개인정보·영업비밀 입력은 절대 금지입니다. 실제로 대기업 사내 AI 챗봇이 탈옥 공격으로 해킹되어 직원들이 업로드한 기밀 정보가 대량 유출된 사례가 있어요. ① 중요정보 입력 금지, ② AI 결과물 정확성 검증, ③ 사내 승인된 도구만 사용이 원칙입니다."
+  },
+  {
+    question: "현행 개인정보 보호법에 따라 개인정보 유출 사고 발생 시, 기업에 부과될 수 있는 과징금의 최대 비율은 전체 매출액의 몇 %인가요?",
+    scenario: "💰 정보보호가 더 이상 선택이 아닌 필수가 된 이유입니다.",
+    options: [
+      "전체 매출액의 1%",
+      "전체 매출액의 3%",
+      "전체 매출액의 5%",
+      "전체 매출액의 10%"
+    ],
+    answer: 1,
+    explanation: "2023년 개정된 개인정보 보호법에 따라, 개인정보 유출 등 위반 행위 발생 시 최대 **전체 매출액의 3%** 까지 과징금이 부과될 수 있습니다. 위반 관련 매출액 산정이 곤란한 경우에도 매출 전체 기준으로 적용될 수 있어, 대기업의 경우 수천억 원 규모 과징금이 가능해요. 임직원 개인도 5년 이하 징역 또는 5천만 원 이하 벌금 등 형사 처벌 대상이 됩니다."
+  },
+  {
+    question: "협력사 직원이 \"긴급한 자료를 전달해야 한다\"며 본인 USB를 업무용 PC에 연결해 자료를 옮겨도 되냐고 요청합니다. 가장 올바른 대응은?",
+    scenario: "💾 거절하기 애매한 상황. 협력사라 신원은 보장되어 보이지만...",
+    options: [
+      "협력사 직원이 보는 앞에서 백신 검사 후 사용을 허락",
+      "본인 PC가 아닌 옆 동료의 PC에서 잠시만 작업하도록 안내",
+      "외부 USB는 어떤 사내 PC에도 연결 불가함을 안내하고, 사내 승인된 협업 채널(메일·보안 서버 등)을 통해 전달받도록 한다",
+      "정보보안팀에 사후 보고하는 조건으로 USB 사용을 허락"
+    ],
+    answer: 2,
+    explanation: "외부 USB는 출처(협력사·지인 포함)에 관계없이 어떤 업무용 PC에도 절대 연결 금지입니다. 백신 검사도 우회하는 악성코드가 많고, 동료 PC도 결국 사내 네트워크에 연결되어 있어 같은 위협이에요. Ronin Network 해킹(8,000억 손실)도 협력사를 가장한 채용 제안에서 시작됐어요. 반드시 회사가 승인한 공식 협업 채널을 통해 자료를 주고받아야 합니다."
+  },
+  {
+    question: "오픈에셋의 정보보호 정책·지침·매뉴얼은 어디에서 확인할 수 있나요?",
+    scenario: "📚 새로운 업무를 시작하기 전, 관련 보안 정책을 찾아보고 싶습니다.",
+    options: [
+      "회사 인사팀에 문서를 요청한다",
+      "Open Asset Notion > 정보보안업무 > 오픈에셋 정보보호 정책&지침&매뉴얼",
+      "사내 메일 첨부파일 보관함에 매월 자동 게시된다",
+      "정보보호팀에 직접 요청해야만 열람할 수 있다"
+    ],
+    answer: 1,
+    explanation: "오픈에셋은 **정보보호 정책 1종 + 하위 지침 21종 + 보안 매뉴얼**을 마련하고 있으며, 모든 임직원이 'Open Asset Notion > 정보보안업무 > 오픈에셋 정보보호 정책&지침&매뉴얼' 에서 자유롭게 열람할 수 있어요. 임직원은 회사가 준수해야 할 법률(2)·고시(33)·가이드라인(53) 등의 규제를 반영한 사내 내규(22)를 준수할 책임이 있습니다."
+  },
+  {
+    question: "업무가 끝나 더 이상 필요 없게 된 개인정보 파일을 안전하게 파기하려면?",
+    scenario: "🗑️ 단순히 \"휴지통\" 으로는 부족합니다.",
+    options: [
+      "파일을 휴지통으로 옮긴다",
+      "휴지통으로 옮긴 후 \"휴지통 비우기\"를 한다",
+      "Shift + Delete로 즉시 영구 삭제하고, 관련 이메일은 \"삭제된 편지함\" 까지 비운다",
+      "파일명을 바꿔 다른 폴더에 숨겨둔다"
+    ],
+    answer: 2,
+    explanation: "개인정보 파일은 목적 달성 후 **즉시 영구 삭제**해야 합니다. ① Shift + Delete로 휴지통 거치지 않고 영구 삭제, ② 휴지통 비우기 포함, ③ 개인정보 첨부 이메일은 받은편지함 + **삭제된 편지함까지** 비워야 완전 파기됩니다. 저장 시에도 오피스 암호 설정 또는 압축 프로그램 비밀번호로 암호화는 기본이에요."
+  }
+];
+
+let currentQ = 0;
+let score = 0;
+let userAnswers = [];
+let userName = '';
+let quizStartTime = null;
+
+function startQuiz() {
+  const nameInput = document.getElementById('userNameInput');
+  const errorEl = document.getElementById('nameError');
+  const name = nameInput.value.trim();
+
+  if (!name) {
+    errorEl.classList.add('show');
+    nameInput.focus();
+    return;
+  }
+  errorEl.classList.remove('show');
+  userName = name;
+  quizStartTime = Date.now();
+
+  document.getElementById('startScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.remove('hidden');
+  loadQuestion();
+}
+
+function loadQuestion() {
+  const q = quizData[currentQ];
+  document.getElementById('qNumber').textContent = `Q${currentQ + 1}.`;
+  document.getElementById('qText').textContent = q.question;
+
+  const scenarioEl = document.getElementById('qScenario');
+  if (q.scenario) {
+    scenarioEl.textContent = q.scenario;
+    scenarioEl.classList.remove('hidden');
+  } else {
+    scenarioEl.classList.add('hidden');
+  }
+
+  const optionsEl = document.getElementById('options');
+  optionsEl.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(idx, btn);
+    optionsEl.appendChild(btn);
+  });
+
+  document.getElementById('explanation').classList.remove('show');
+  document.getElementById('nextBtn').disabled = true;
+  document.getElementById('nextBtn').textContent =
+    currentQ === quizData.length - 1 ? '결과 보기 🎉' : '다음 문제 →';
+
+  const progress = (currentQ / quizData.length) * 100;
+  document.getElementById('progressBar').style.width = progress + '%';
+  document.getElementById('progressText').textContent = `문제 ${currentQ + 1} / ${quizData.length}`;
+}
+
+function selectAnswer(selectedIdx, btnEl) {
+  const q = quizData[currentQ];
+  const allOptions = document.querySelectorAll('#options .option');
+  allOptions.forEach(o => o.disabled = true);
+
+  const isCorrect = selectedIdx === q.answer;
+  userAnswers.push(isCorrect);
+
+  if (isCorrect) {
+    btnEl.classList.add('correct');
+    score++;
+  } else {
+    btnEl.classList.add('wrong');
+    allOptions[q.answer].classList.add('correct');
+  }
+
+  const expEl = document.getElementById('explanation');
+  document.getElementById('explanationTitle').textContent =
+    isCorrect ? '✅ 정답입니다!' : '❌ 아쉬워요!';
+  document.getElementById('explanationText').textContent = q.explanation;
+  expEl.classList.add('show');
+
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function nextQuestion() {
+  currentQ++;
+  if (currentQ < quizData.length) {
+    loadQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.remove('hidden');
+
+  document.getElementById('resultNameTag').textContent = `👤 ${userName}`;
+  document.getElementById('resultScore').textContent = `${score} / ${quizData.length}`;
+
+  let emoji, title, message;
+  if (score === 10) {
+    emoji = '🏆';
+    title = '완벽한 보안 마스터!';
+    message = '와우! 10문제 모두 정답이에요!<br>당신은 우리 회사 보안의 든든한 수호자입니다 🛡️';
+  } else if (score >= 8) {
+    emoji = '🎯';
+    title = '훌륭한 보안 전문가!';
+    message = '거의 완벽! 조금만 더 챙기면 마스터 등급이에요.<br>틀린 문제 해설 다시 한번 읽어보세요!';
+  } else if (score >= 6) {
+    emoji = '👍';
+    title = '합격! 기본기 탄탄!';
+    message = '교육 내용을 잘 이해하셨네요.<br>실수한 부분은 다시 한번 복습 부탁드려요 😊';
+  } else if (score >= 4) {
+    emoji = '💪';
+    title = '조금 더 챙겨봐요!';
+    message = '이번 기회에 교육 자료를 다시 한번 확인해 봐요.<br>작은 실천이 큰 보호로 이어집니다!';
+  } else {
+    emoji = '📚';
+    title = '함께 공부해요!';
+    message = '괜찮아요, 오늘이 시작입니다!<br>교육 자료를 다시 한번 천천히 읽고 도전해 주세요 🙂';
+  }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultMessage').innerHTML = message;
+
+  const summaryEl = document.getElementById('resultSummary');
+  summaryEl.innerHTML = userAnswers.map((ok, i) => `
+    <div class="summary-item">
+      <span class="summary-q">Q${i + 1}. ${quizData[i].question.length > 28 ? quizData[i].question.slice(0, 28) + '...' : quizData[i].question}</span>
+      <span class="summary-result ${ok ? 'ok' : 'no'}">${ok ? '⭕ 정답' : '❌ 오답'}</span>
+    </div>
+  `).join('');
+
+  submitToGoogleForm();
+}
+
+function submitToGoogleForm() {
+  const statusEl = document.getElementById('submitStatus');
+
+  if (!FORM_CONFIG.enabled) {
+    statusEl.classList.add('show', 'pending');
+    statusEl.textContent = '💡 결과 자동 제출이 아직 설정되지 않았어요 (관리자 안내 대기 중)';
+    return;
+  }
+
+  statusEl.classList.add('show', 'pending');
+  statusEl.textContent = '📤 결과를 전송하는 중...';
+
+  const formData = new FormData();
+  formData.append(FORM_CONFIG.fields.name, userName);
+  formData.append(FORM_CONFIG.fields.score, score);
+  formData.append(FORM_CONFIG.fields.scoreText, `${score}/${quizData.length}`);
+
+  fetch(FORM_CONFIG.actionUrl, {
+    method: 'POST',
+    mode: 'no-cors',
+    body: formData
+  }).then(() => {
+    statusEl.classList.remove('pending', 'error');
+    statusEl.classList.add('success');
+    statusEl.textContent = '✅ 결과가 성공적으로 제출되었어요! 1등 상품을 기다려주세요 🎁';
+  }).catch((err) => {
+    console.error('Form submission error:', err);
+    statusEl.classList.remove('pending', 'success');
+    statusEl.classList.add('error');
+    statusEl.textContent = '⚠️ 결과 전송 실패. 점수를 캡처해 담당자에게 전달해주세요.';
+  });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const nameInput = document.getElementById('userNameInput');
+  if (nameInput) {
+    nameInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        startQuiz();
+      }
+    });
+  }
+});
+
+function restartQuiz() {
+  currentQ = 0;
+  score = 0;
+  userAnswers = [];
+  userName = '';
+  document.getElementById('userNameInput').value = '';
+  const statusEl = document.getElementById('submitStatus');
+  statusEl.className = 'submit-status';
+  statusEl.textContent = '';
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('startScreen').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
