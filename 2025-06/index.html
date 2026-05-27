@@ -122,6 +122,12 @@
     font-size: 13px;
     flex-shrink: 0;
   }
+  .option.selected {
+    background: #E6FAF5;
+    border-color: #00D0A0;
+    box-shadow: 0 4px 12px rgba(0, 208, 160, 0.3);
+  }
+  .option.selected .option-letter { background: #00D0A0; color: white; }
   .option.correct { background: #c6f6d5; border-color: #38a169; color: #22543d; }
   .option.correct .option-letter { background: #38a169; color: white; }
   .option.wrong { background: #fed7d7; border-color: #e53e3e; color: #742a2a; }
@@ -307,7 +313,8 @@
         </div>
       </div>
       <div class="actions">
-        <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>다음 문제 →</button>
+        <button class="btn" id="submitBtn" onclick="submitAnswer()" disabled>답안 제출 ✓</button>
+        <button class="btn hidden" id="nextBtn" onclick="nextQuestion()">다음 문제 →</button>
       </div>
     </div>
 
@@ -468,6 +475,7 @@ let score = 0;
 let userAnswers = [];
 let userName = '';
 let quizStartTime = null;
+let selectedIdx = null;  // 현재 선택된 보기 (제출 전)
 
 function startQuiz() {
   const nameInput = document.getElementById('userNameInput');
@@ -508,13 +516,19 @@ function loadQuestion() {
     const btn = document.createElement('button');
     btn.className = 'option';
     btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${opt}</span>`;
-    btn.onclick = () => selectAnswer(idx, btn);
+    btn.onclick = () => selectOption(idx, btn);
     optionsEl.appendChild(btn);
   });
 
+  // 상태 초기화
+  selectedIdx = null;
   document.getElementById('explanation').classList.remove('show');
-  document.getElementById('nextBtn').disabled = true;
-  document.getElementById('nextBtn').textContent =
+  const submitBtn = document.getElementById('submitBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  submitBtn.classList.remove('hidden');
+  submitBtn.disabled = true;
+  nextBtn.classList.add('hidden');
+  nextBtn.textContent =
     currentQ === quizData.length - 1 ? '결과 보기 🎉' : '다음 문제 →';
 
   const progress = (currentQ / quizData.length) * 100;
@@ -522,19 +536,34 @@ function loadQuestion() {
   document.getElementById('progressText').textContent = `문제 ${currentQ + 1} / ${quizData.length}`;
 }
 
-function selectAnswer(selectedIdx, btnEl) {
+// 보기 선택 (제출 X, 시각적 선택 표시만)
+function selectOption(idx, btnEl) {
+  const allOptions = document.querySelectorAll('#options .option');
+  allOptions.forEach(o => o.classList.remove('selected'));
+  btnEl.classList.add('selected');
+  selectedIdx = idx;
+  document.getElementById('submitBtn').disabled = false;
+}
+
+// 답안 제출 ("답안 제출 ✓" 버튼 클릭 시)
+function submitAnswer() {
+  if (selectedIdx === null) return;
+
   const q = quizData[currentQ];
   const allOptions = document.querySelectorAll('#options .option');
-  allOptions.forEach(o => o.disabled = true);
+  allOptions.forEach(o => {
+    o.disabled = true;
+    o.classList.remove('selected');
+  });
 
   const isCorrect = selectedIdx === q.answer;
   userAnswers.push(isCorrect);
 
   if (isCorrect) {
-    btnEl.classList.add('correct');
+    allOptions[selectedIdx].classList.add('correct');
     score++;
   } else {
-    btnEl.classList.add('wrong');
+    allOptions[selectedIdx].classList.add('wrong');
     allOptions[q.answer].classList.add('correct');
   }
 
@@ -544,7 +573,9 @@ function selectAnswer(selectedIdx, btnEl) {
   document.getElementById('explanationText').textContent = q.explanation;
   expEl.classList.add('show');
 
-  document.getElementById('nextBtn').disabled = false;
+  // 버튼 전환: 제출 → 다음 문제
+  document.getElementById('submitBtn').classList.add('hidden');
+  document.getElementById('nextBtn').classList.remove('hidden');
 }
 
 function nextQuestion() {
