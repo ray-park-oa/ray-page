@@ -20,4 +20,3 @@ updates:
       # 특정 패키지의 메이저 버전 업데이트 무시
       - dependency-name: "react"
         update-types: ["version-update:semver-major"]
-출처: https://knightk.tistory.com/379 [KnightK:티스토리]
