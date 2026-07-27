@@ -1,0 +1,88 @@
+# .github/dependabot.yml
+# Dependabot 설정 — 의존성 버전 업데이트 자동화
+# 문서: https://docs.github.com/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+#
+# 참고: 이 파일은 "버전 업데이트(version updates)"를 활성화합니다.
+#       "보안 업데이트(security updates)"는 저장소 설정
+#       (Settings > Code security > Dependabot security updates)에서
+#       별도로 켜야 하며, 켜져 있으면 취약점 패치 PR이 자동으로 올라옵니다.
+
+version: 2
+
+updates:
+  # ---------------------------------------------------------------------------
+  # JavaScript / TypeScript (npm, yarn, pnpm)
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: "npm"
+    directory: "/"                 # package.json 위치 (모노레포면 경로별로 블록 추가)
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Seoul"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+      - "javascript"
+    commit-message:
+      prefix: "chore(deps)"
+      prefix-development: "chore(deps-dev)"
+      include: "scope"
+    # PR 수를 줄이기 위해 관련 업데이트를 묶어서 하나의 PR로 생성
+    groups:
+      npm-production:
+        dependency-type: "production"
+        update-types:
+          - "minor"
+          - "patch"
+      npm-development:
+        dependency-type: "development"
+        update-types:
+          - "minor"
+          - "patch"
+
+  # ---------------------------------------------------------------------------
+  # Python (pip / requirements.txt / pyproject.toml / Pipfile)
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Seoul"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+      - "python"
+    commit-message:
+      prefix: "chore(deps)"
+      include: "scope"
+    groups:
+      pip-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+
+  # ---------------------------------------------------------------------------
+  # Go modules (go.mod / go.sum)
+  # ---------------------------------------------------------------------------
+  - package-ecosystem: "gomod"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Seoul"
+    open-pull-requests-limit: 10
+    labels:
+      - "dependencies"
+      - "go"
+    commit-message:
+      prefix: "chore(deps)"
+      include: "scope"
+    groups:
+      gomod-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
